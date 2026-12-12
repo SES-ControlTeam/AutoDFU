@@ -68,6 +68,18 @@ def find_java(ide: Path) -> Path:
     return Path(found)
 
 
+MIN_JAVA = 17  # the plugin is compiled with --release 17 (Bundle-RequiredExecutionEnvironment: JavaSE-17)
+
+
+def java_major(java: Path) -> int:
+    out = subprocess.run([str(java), "-version"], capture_output=True, text=True)
+    m = re.search(r'version "(\d+)(?:\.(\d+))?', out.stderr + out.stdout)
+    if not m:
+        return 0
+    major = int(m.group(1))
+    return int(m.group(2) or 0) if major == 1 else major  # "1.8.0" -> 8
+
+
 def classpath(ide: Path) -> list[Path]:
     entries = []
     for p in (ide / "plugins").iterdir():
@@ -79,9 +91,13 @@ def classpath(ide: Path) -> list[Path]:
 
 def build(ide: Path) -> Path:
     java = find_java(ide)
+    if java_major(java) < MIN_JAVA:
+        sys.exit(f"{java} is Java {java_major(java)}; the AutoDFU plugin needs Java {MIN_JAVA} or newer "
+                 "(AutoDFU is tested with STM32CubeIDE 1.19.0)")
     ecj = sorted((ide / "plugins").glob("org.eclipse.jdt.core.compiler.batch_*.jar"))
     if not ecj:
-        sys.exit("ECJ (org.eclipse.jdt.core.compiler.batch) not found in CubeIDE")
+        sys.exit("the ECJ compiler (org.eclipse.jdt.core.compiler.batch) is not in this STM32CubeIDE; "
+                 "AutoDFU is tested with STM32CubeIDE 1.19.0")
     out = HERE / "build"
     classes = out / "classes"
     shutil.rmtree(classes, ignore_errors=True)

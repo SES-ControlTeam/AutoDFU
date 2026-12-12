@@ -11,12 +11,15 @@ F10 ─→ 全ファイル保存 ─→ CubeIDE でビルド ─→ ボードを
 
 ## 1. 必要なもの
 
-| もの | 備考 |
-|---|---|
-| STM32CubeIDE | ビルドに使います |
-| STM32CubeProgrammer | 書き込みに使います。DFU 用の USB ドライバもこれで入ります（Windows） |
-| Python 3.10 以上 | Windows で入っていなければ、インストーラが winget で入れるか尋ねます |
-| USB DFU に対応した STM32 ボード | F/G/H 系など。ボードの USB（PA11/PA12）を PC につなぎます |
+| もの | 必要なバージョン | 確認したバージョン | 備考 |
+|---|---|---|---|
+| OS | Windows 10 / 11、Linux | Windows 11（Linux は未確認） | |
+| STM32CubeIDE | 同梱 Java が 17 以上で、ECJ を同梱していること（1.19.0 以上を推奨） | 1.19.0 | ビルドに使います |
+| STM32CubeProgrammer | 2.24.0 以上を推奨 | 2.24.0 | 書き込みに使います。Windows の DFU 用 USB ドライバもこれで入ります |
+| Python | 3.10 以上 | 3.12.10 | Windows で入っていなければ、インストーラが winget で入れるか尋ねます |
+| ボード | USB DFU 対応のシステムブートローダを持つ STM32 | NUCLEO-F767ZI | ボードの USB（PA11/PA12）を PC につなぎます |
+
+使ったソフトの詳しいバージョンと、各バージョン条件の理由は [docs/environment.md](docs/environment.md) にあります。
 
 ## 2. インストール
 
@@ -119,6 +122,7 @@ CubeIDE で普段どおりプロジェクトを作成・ビルドできる状態
 
 ## 6. もっと詳しく
 - [リファレンス](docs/reference.md) — コマンドラインでの使い方、`autodfu.json` の全項目、補助のトレイアプリ、開発者向け情報
+- [動作環境とバージョン](docs/environment.md) — 確認したバージョン、必要な最低バージョンとその理由
 - [要件定義書](docs/requirements.md) / [方式の比較と決定](docs/comparison.md)
 
 ## ライセンス
