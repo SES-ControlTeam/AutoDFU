@@ -62,6 +62,10 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("doctor", parents=[common], help="show the tools and paths AutoDFU will use")
     init = sub.add_parser("init", parents=[common], help="write a default autodfu.json")
     init.add_argument("--force", action="store_true")
+    tray = sub.add_parser("tray", help="tray icon + global hotkey (needs: pip install autodfu[tray])")
+    tray.add_argument("project", nargs="?", type=Path, help="add this project and make it active")
+    tray.add_argument("--hotkey", help='e.g. "<ctrl>+<alt>+u" (saved in the tray settings)')
+    tray.add_argument("--settings", type=Path, help="tray settings file (default: per-user config folder)")
     return p
 
 
@@ -94,9 +98,10 @@ def _do_flash(root, cfg, tools, log, artifact: Path) -> None:
 
 def _doctor(root, cfg, tools, log) -> None:
     log(f"platform      : {sys.platform}")
-    log(f"project       : {root} ({project.project_name(root)})")
-    log(f"build config  : {cfg.build_config}")
-    log(f"artifact      : {project.artifact_path(root, cfg)}")
+    if root is not None:
+        log(f"project       : {root} ({project.project_name(root)})")
+        log(f"build config  : {cfg.build_config}")
+        log(f"artifact      : {project.artifact_path(root, cfg)}")
     log(f"CubeIDE       : {tools.cubeide_dir or 'not found'}")
     log(f"make          : {tools.make or 'not found'}")
     log(f"toolchain     : {tools.toolchain_bin or 'not found'}")
@@ -110,6 +115,22 @@ def main(argv: list[str] | None = None) -> int:
     log = Logger(None)
     started = time.monotonic()
     try:
+        if args.command == "tray":
+            from .tray import run_tray
+            return run_tray(args.project, args.hotkey, args.settings)
+
+        if args.command == "doctor":
+            try:
+                root = project.find_project_root(Path(args.project))
+            except AutoDfuError:
+                root = None  # tool check only (used by the installers)
+            cfg = load_config(root, args.config) if root else load_config(Path("."), args.config)
+            _apply_overrides(cfg, args)
+            tools = find_tools(cfg.tools)
+            _doctor(root, cfg, tools, log)
+            missing = [n for n in ("make", "toolchain_bin", "programmer_cli") if getattr(tools, n) is None]
+            return 3 if missing else 0
+
         root = project.find_project_root(Path(args.project))
         if args.command == "init":
             log(f"wrote {write_default_config(root, args.force)}")
@@ -119,9 +140,6 @@ def main(argv: list[str] | None = None) -> int:
         _apply_overrides(cfg, args)
         tools = find_tools(cfg.tools)
 
-        if args.command == "doctor":
-            _doctor(root, cfg, tools, log)
-            return 0
         if args.command == "list":
             require(tools, "programmer_cli")
             devices = dfu.list_devices(tools.programmer_cli)

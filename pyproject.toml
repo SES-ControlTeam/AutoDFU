@@ -13,9 +13,13 @@ dependencies = []
 
 [project.optional-dependencies]
 serial = ["pyserial>=3.5"]
+tray = ["pystray>=0.19", "pynput>=1.7", "Pillow>=9"]
 
 [project.scripts]
 autodfu = "autodfu.cli:main"
+
+[project.gui-scripts]
+autodfu-tray = "autodfu.tray:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

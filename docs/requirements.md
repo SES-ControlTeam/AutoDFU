@@ -64,10 +64,22 @@ STM32CubeIDE で作成したプロジェクトを、任意のキー1回で
 4. FW側のDFU移行ヘルパーと、コマンドによる自動移行
 5. 両案を比較評価して本採用を決め、仕上げる
 
+## 7.1 進捗
+| ステップ | 状態 |
+|---|---|
+| 1. コアCLI | 完了。NUCLEO-F767ZI で COM5 経由のDFU移行から書き込みまで確認（約1.4秒） |
+| 2. A案 トレイ＋ホットキー | 完了（`autodfu tray`）。Windows で実際のキー押下から書き込み完了まで約2.6秒を確認。Linux は未確認 |
+| 3. B案 Eclipseプラグイン | 実装済み（`eclipse-plugin/`）。CubeIDE 上の F10 から書き込み完了まで約1.7秒を確認。IDE ビルド経路は実プロジェクトで未確認 |
+| 5. 比較評価 | 完了。B案を標準（F10）、A案は補助に決定（[comparison.md](comparison.md)） |
+| 4. FW側DFU移行 | シリアルコマンド方式を先行実装（`dfu.enter_serial`、`examples/f767zi_dfu_test/dfu_entry.h`） |
+
+A案のメモ（比較用）: IDE の未保存ファイルはビルドされない（保存を忘れると古いコードが書き込まれる）。ホットキーはどのアプリが前面にあっても効く。Wayland では使えない。
+
 ## 8. 未決事項
 - [ ] CubeIDE / CubeProgrammer のインストール先（標準パスには見つからなかった）
 - [x] コアCLI・A案の実装言語 → **Python（3.10 以上）に決定**。コアは標準ライブラリだけで書き、A案のトレイとホットキーにだけ外部ライブラリを使う
 - [ ] Linux の検証環境（ディストリビューション、X11 / Wayland のどちらか）
-- [ ] 使うホットキー
+- [x] 提供形態 → **B案（CubeIDE プラグイン）を標準**、A案は補助（[comparison.md](comparison.md)）
+- [x] 使うキー → **CubeIDE 上の F10**（Preferences > General > Keys で変更可）
 - [ ] FW側コマンド移行の経路（USB CDC / UART / その他）
 - [ ] 実機検証に使うボード（系列・型番）

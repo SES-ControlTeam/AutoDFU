@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+   <feature id="autodfu.eclipse.feature" version="0.0.0">
+      <category name="autodfu"/>
+   </feature>
+   <category-def name="autodfu" label="AutoDFU"/>
+</site>
