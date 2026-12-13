@@ -14,3 +14,6 @@ dist/
 *.o
 *.d
 
+# CubeIDE build folders of generated projects (the hand-written example keeps its makefile)
+examples/f767zi_hal_dfu/Debug/
+examples/f767zi_hal_dfu/Release/

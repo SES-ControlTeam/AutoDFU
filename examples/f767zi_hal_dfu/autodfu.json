@@ -1,0 +1,9 @@
+{
+  "build_config": "Debug",
+  "dfu": {
+    "port": "auto",
+    "wait_timeout": 20.0,
+    "enter_serial": "COM5",
+    "enter_command": "DFU\r\n"
+  }
+}
