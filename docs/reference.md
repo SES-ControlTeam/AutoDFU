@@ -8,11 +8,11 @@ CubeIDE プラグイン（F10）──┐
 トレイアプリ（Ctrl+Alt+U）─┼─→ コアCLI autodfu ─→ make / STM32_Programmer_CLI
 コマンドライン ────────────┘
 ```
-プラグインは `~/.autodfu/command`（インストーラが書く）に記録された autodfu を呼び出します。
-探す順番: 「Window > Preferences > AutoDFU」の設定 → `~/.autodfu/command` → PATH と Python の Scripts フォルダ。
+プラグインは `~/.autodfu/command`（`autodfu setup` が書く。1行に引数1つ）に記録された autodfu を呼び出します。
+探す順番: 「Window > Preferences > AutoDFU」の設定 → `~/.autodfu/command` → PATH、Python の Scripts フォルダ、`~/.local/bin`（pipx）。
 
 ## コマンドライン
-インストーラを使った場合、コマンドは `~/.autodfu/venv` の中にあります（Windows: `%USERPROFILE%\.autodfu\venv\Scripts\autodfu.exe`、Linux: `~/.autodfu/venv/bin/autodfu`）。
+pipx で入れた場合、`autodfu` コマンドは `~/.local/bin` に置かれます（`pipx ensurepath` で PATH に入ります）。
 
 ```
 autodfu doctor  [プロジェクトフォルダ]   # 使うツールとパスを確認（プロジェクト省略可）
@@ -71,7 +71,7 @@ autodfu list                            # DFUデバイスの一覧
 実装例: [examples/f767zi_dfu_test/dfu_entry.h](../examples/f767zi_dfu_test/dfu_entry.h)。システムメモリのアドレスは系列ごとに異なります（AN2606）。
 
 ## トレイアプリ（補助・任意）
-CubeIDE を使わずに書き込みたいときのための補助ツールです。インストーラに `-Tray`（Linux は `--tray`）を付けると入ります。
+CubeIDE を使わずに書き込みたいときのための補助ツールです。`pipx inject autodfu pystray pynput Pillow` で必要なパッケージを追加すると使えます。
 ```
 autodfu-tray <プロジェクトフォルダ>      # Windows: コンソールなしで起動
 autodfu tray <プロジェクトフォルダ>      # コンソール付きで起動
@@ -84,17 +84,17 @@ autodfu tray <プロジェクトフォルダ>      # コンソール付きで起
 
 ## CubeIDE プラグインのビルド（開発者向け）
 ```
-python eclipse-plugin/build.py               # build/repository に p2 リポジトリを作る
-python eclipse-plugin/build.py --install     # CubeIDE に入れる（CubeIDE を閉じてから）
-python eclipse-plugin/build.py --uninstall
+autodfu setup                         # 紐づけ + プラグインのビルドとインストール（CubeIDE を閉じてから）
+autodfu setup --uninstall
+python -m autodfu.plugin              # ビルドだけ（~/.autodfu/eclipse/repository に p2 リポジトリを作る）
 ```
 CubeIDE 同梱の Java ランタイムと ECJ コンパイラを使うので JDK は不要です。
 CubeIDE は `dropins` フォルダを読まないため、p2（director）でインストールしています。
-別の PC には `eclipse-plugin/build/repository` を「Help > Install New Software > Add > Local...」で指定して入れることもできます。
+プラグインのソースは Python パッケージに含まれています（`src/autodfu/eclipse_plugin/`）。`~/.autodfu/eclipse/repository` を「Help > Install New Software > Add > Local...」で指定すれば、手動で入れることもできます。
 
-## 開発環境（インストーラを使わない場合）
+## 開発環境
 ```
-pip install -e .[serial,tray]
+pip install -e .[tray]
 python -m unittest discover -s tests -v
 ```
 

@@ -16,37 +16,52 @@ F10 ─→ 全ファイル保存 ─→ CubeIDE でビルド ─→ ボードを
 | OS | Windows 10 / 11、Linux | Windows 11（Linux は未確認） | |
 | STM32CubeIDE | 同梱 Java が 17 以上で、ECJ を同梱していること（1.19.0 以上を推奨） | 1.19.0 | ビルドに使います |
 | STM32CubeProgrammer | 2.24.0 以上を推奨 | 2.24.0 | 書き込みに使います。Windows の DFU 用 USB ドライバもこれで入ります |
-| Python | 3.10 以上 | 3.12.10 | Windows で入っていなければ、インストーラが winget で入れるか尋ねます |
+| Python | 3.10 以上 | 3.12.10 | |
+| pipx | 1.0 以上 | 1.21.3 | AutoDFU を入れるのに使います（下記） |
 | ボード | USB DFU 対応のシステムブートローダを持つ STM32 | NUCLEO-F767ZI | ボードの USB（PA11/PA12）を PC につなぎます |
 
 使ったソフトの詳しいバージョンと、各バージョン条件の理由は [docs/environment.md](docs/environment.md) にあります。
 
 ## 2. インストール
 
+Windows と Linux で同じ手順です。
+
+### 2.1 pipx を用意する（初回のみ）
+pipx は、Python のコマンドを専用の環境に入れるツールです。入っていなければ入れます。
+
+| OS | コマンド |
+|---|---|
+| Windows | `py -m pip install --user pipx` → `py -m pipx ensurepath` |
+| Ubuntu / Debian | `sudo apt install pipx` → `pipx ensurepath` |
+
+`ensurepath` の後は、ターミナルを開き直してください（`autodfu` コマンドが使えるようになります）。
+
+### 2.2 AutoDFU を入れる
 1. **STM32CubeIDE を閉じます。**
-2. このリポジトリを取得します。
+2. 次の2つを実行します。
    ```
-   git clone https://github.com/SES-ControlTeam/AutoDFU.git
+   pipx install git+https://github.com/SES-ControlTeam/AutoDFU.git
+   autodfu setup
    ```
-3. インストーラを実行します。
+   （リポジトリを clone 済みなら、1行目は `pipx install <clone したフォルダ>` でも同じです。）
+3. 最後に `==> Done` と表示されれば完了です。
 
-   | OS | 操作 |
-   |---|---|
-   | Windows | `install.cmd` をダブルクリック |
-   | Linux | ターミナルで `./install.sh` |
-
-4. 最後に `==> Done` と表示されれば完了です。
-
-インストーラは、AutoDFU を `~/.autodfu` に入れ、CubeIDE にプラグインを追加し、両者を自動で紐づけます。CubeIDE 側での設定は不要です。
+`autodfu setup` は、CubeIDE にプラグインを追加し、プラグインがこの AutoDFU を使うように自動で紐づけます（`~/.autodfu/command`）。CubeIDE 側での設定は不要です。
 Linux では、DFU デバイスとシリアルポートを root なしで使うための設定（udev ルール、dialout グループ）を sudo で行うか尋ねます。
+
+| オプション | 意味 |
+|---|---|
+| `--cubeide <フォルダ>` | CubeIDE が自動で見つからないときに場所を指定（`plugins` フォルダがある場所） |
+| `-y` | 質問にすべて「はい」と答える |
 
 最後の「Checking tools」で `not found` が出た場合は、STM32CubeIDE / STM32CubeProgrammer がインストールされているか確認してください。
 
-### 更新・アンインストール
-| したいこと | Windows | Linux |
-|---|---|---|
-| 更新 | `git pull` してから `install.cmd` をもう一度実行 | `git pull` してから `./install.sh` |
-| アンインストール | `install.cmd -Uninstall` | `./install.sh --uninstall` |
+### 2.3 更新・アンインストール
+| したいこと | コマンド（CubeIDE を閉じてから） |
+|---|---|
+| 更新 | `pipx install --force git+https://github.com/SES-ControlTeam/AutoDFU.git` → `autodfu setup` |
+| アンインストール | `autodfu setup --uninstall` → `pipx uninstall autodfu` |
+| トレイアプリ（補助）も使う | `pipx inject autodfu pystray pynput Pillow` |
 
 ## 3. プロジェクトの準備（プロジェクトごとに1回）
 
@@ -109,14 +124,15 @@ CubeIDE で普段どおりプロジェクトを作成・ビルドできる状態
 
 | 症状 | 対処 |
 |---|---|
-| メニューに「AutoDFU」が無い | CubeIDE を閉じてインストーラをもう一度実行し、CubeIDE を起動し直す |
+| メニューに「AutoDFU」が無い | CubeIDE を閉じて `autodfu setup` をもう一度実行し、CubeIDE を起動し直す |
+| `autodfu` コマンドが見つからない | `pipx ensurepath` を実行してターミナルを開き直す |
 | `Select a project ...` と出る | プロジェクトのファイルを開くか、Project Explorer でプロジェクトを選んでから F10 |
-| `autodfu command was not found` | インストーラをもう一度実行する |
+| `autodfu command was not found` | `autodfu setup` をもう一度実行する |
 | `no DFU device found within 30s` | ボードが DFU モードになっていない。BOOT0+RESET で入れる／`enter_serial` のポート名を確認／USB ケーブルがボードの USB（ST-LINK 側ではない）につながっているか確認 |
 | `Could not send the DFU request on COMx` | ポート名が違うか、他のソフト（シリアルモニタ等）がポートを使っている |
 | `build has errors` | Problems ビューと CDT Build Console でビルドエラーを確認 |
 | Windows で DFU デバイスが認識されない | STM32CubeProgrammer をインストールし直す（DFU ドライバが入る） |
-| Linux で書き込みが権限エラーになる | インストーラの udev ルール設定を「y」で実行し、ボードをつなぎ直す |
+| Linux で書き込みが権限エラーになる | `autodfu setup` を実行して udev ルールの質問に「y」と答え、ボードをつなぎ直す |
 
 詳しいログはプロジェクトの `.autodfu/last.log` に残ります。
 

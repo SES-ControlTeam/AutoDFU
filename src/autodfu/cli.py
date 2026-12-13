@@ -62,7 +62,12 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("doctor", parents=[common], help="show the tools and paths AutoDFU will use")
     init = sub.add_parser("init", parents=[common], help="write a default autodfu.json")
     init.add_argument("--force", action="store_true")
-    tray = sub.add_parser("tray", help="tray icon + global hotkey (needs: pip install autodfu[tray])")
+    setup = sub.add_parser("setup", help="install the STM32CubeIDE plugin and link it to this autodfu")
+    setup.add_argument("--cubeide", help="STM32CubeIDE folder (the one containing plugins/)")
+    setup.add_argument("--uninstall", action="store_true", help="remove the plugin and the link")
+    setup.add_argument("--no-plugin", action="store_true", help="only write the link, do not touch CubeIDE")
+    setup.add_argument("-y", "--yes", action="store_true", help="answer yes to every question")
+    tray = sub.add_parser("tray", help="tray icon + global hotkey (needs: pipx install autodfu[tray])")
     tray.add_argument("project", nargs="?", type=Path, help="add this project and make it active")
     tray.add_argument("--hotkey", help='e.g. "<ctrl>+<alt>+u" (saved in the tray settings)')
     tray.add_argument("--settings", type=Path, help="tray settings file (default: per-user config folder)")
@@ -119,11 +124,17 @@ def main(argv: list[str] | None = None) -> int:
             from .tray import run_tray
             return run_tray(args.project, args.hotkey, args.settings)
 
+        if args.command == "setup":
+            from . import install
+            if args.uninstall:
+                return install.uninstall(args.cubeide, args.yes)
+            return install.setup(args.cubeide, args.yes, plugin=not args.no_plugin)
+
         if args.command == "doctor":
             try:
                 root = project.find_project_root(Path(args.project))
             except AutoDfuError:
-                root = None  # tool check only (used by the installers)
+                root = None  # tool check only (used by `autodfu setup`)
             cfg = load_config(root, args.config) if root else load_config(Path("."), args.config)
             _apply_overrides(cfg, args)
             tools = find_tools(cfg.tools)

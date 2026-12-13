@@ -14,4 +14,3 @@ dist/
 *.o
 *.d
 
-eclipse-plugin/build/

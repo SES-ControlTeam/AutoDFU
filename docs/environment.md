@@ -5,7 +5,7 @@
 | 種類 | ソフト / ハード | バージョン |
 |---|---|---|
 | OS | Windows 11 Home | 10.0.26300 |
-| シェル | Windows PowerShell（インストーラ） | 5.1.26100 |
+| インストール | pipx | 1.21.3 |
 | IDE | STM32CubeIDE | 1.19.0（Eclipse 4.33 / 2024-09） |
 | ├ 同梱 Java | Eclipse Temurin（CubeIDE 同梱 JRE） | 21.0.3 |
 | ├ 同梱 make | GNU Make（CubeIDE プラグイン） | 4.4.1_st_20231030 |
@@ -21,9 +21,11 @@
 | | Pillow（トレイアプリのみ） | 13.0.0 |
 | ボード | NUCLEO-F767ZI（STM32F767ZI、User USB = USB OTG FS） | — |
 
-確認した操作: インストーラ（`install.cmd`）→ CubeIDE で F10 → シリアル（ST-LINK 仮想COMポート）で DFU 移行 → USB DFU で書き込み・ベリファイ・起動。
+確認した操作:
+- `pipx install` → `autodfu setup`（紐づけ、プラグインのビルドとインストール、ツール確認）が最後まで成功（2026-12-13）。
+- CubeIDE で F10 → シリアル（ST-LINK 仮想COMポート）で DFU 移行 → USB DFU で書き込み・ベリファイ・起動（2026-12-12、当時のインストーラで確認。プラグインと書き込み処理は pipx 版でも同じ）。
 
-**Linux では未確認です**（`install.sh` は構文チェックのみ）。
+**Linux では未確認です**（`autodfu setup` の udev / dialout 処理も含む）。
 
 ## 2. 必要なバージョン（これ未満では動かない）
 
@@ -31,12 +33,13 @@
 
 | ソフト | 必要なバージョン | 理由 |
 |---|---|---|
-| Python | **3.10 以上** | `pyproject.toml` の `requires-python`。インストーラも 3.10 以上を探す |
-| STM32CubeIDE 同梱の Java | **17 以上** | プラグインを Java 17 向けにコンパイルしている（`Bundle-RequiredExecutionEnvironment: JavaSE-17`、Java 16 以降の構文を使用）。`build.py` が起動時に確認する |
-| STM32CubeIDE 同梱の ECJ | **`org.eclipse.jdt.core.compiler.batch` があること** | プラグインのビルドに使う。無い場合は `build.py` が止まる |
+| Python | **3.10 以上** | `pyproject.toml` の `requires-python`（pipx がこれより古い Python では入れない） |
+| pipx | **1.0 以上** | `pipx install` / `pipx inject` / `--force` を使う（1.21.3 で確認） |
+| STM32CubeIDE 同梱の Java | **17 以上** | プラグインを Java 17 向けにコンパイルしている（`Bundle-RequiredExecutionEnvironment: JavaSE-17`、Java 16 以降の構文を使用）。`autodfu setup` がビルド前に確認する |
+| STM32CubeIDE 同梱の ECJ | **`org.eclipse.jdt.core.compiler.batch` があること** | プラグインのビルドに使う。無い場合は `autodfu setup` が止まる |
 | Eclipse プラットフォーム | **4.7 以上** | `org.eclipse.core.runtime.Adapters` を使用（実際は上の Java / ECJ の条件の方が厳しい） |
-| Windows | **Windows 10 / 11** | インストーラは Windows PowerShell 5.1（標準搭載）で動く。winget は Python を自動で入れるときだけ使う |
-| pyserial | 3.5 以上 | `pyproject.toml` の指定（シリアル経由の DFU 移行を使うときのみ） |
+| Windows | **Windows 10 / 11** | 確認は Windows 11 のみ |
+| pyserial | 3.5 以上 | `pyproject.toml` の指定（pipx が自動で入れる） |
 | pystray / pynput / Pillow | 0.19 / 1.7 / 9 以上 | `pyproject.toml` の指定（トレイアプリのみ） |
 
 ## 3. 推奨（確認済みのバージョン以上）

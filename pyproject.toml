@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,11 +9,10 @@ description = "One-key build and DFU flash for STM32CubeIDE projects"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-dependencies = []
+dependencies = ["pyserial>=3.5"]
 
 [project.optional-dependencies]
-serial = ["pyserial>=3.5"]
-tray = ["pystray>=0.19", "pynput>=1.7", "Pillow>=9"]
+tray =["pystray>=0.19", "pynput>=1.7", "Pillow>=9"]
 
 [project.scripts]
 autodfu = "autodfu.cli:main"
@@ -23,3 +22,7 @@ autodfu-tray = "autodfu.tray:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# The CubeIDE plugin sources; `autodfu setup` compiles and installs them.
+[tool.setuptools.package-data]
+autodfu = ["eclipse_plugin/**/*"]

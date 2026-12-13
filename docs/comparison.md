@@ -21,7 +21,7 @@
 | 操作できる場所 | どのアプリが前面でも効く | CubeIDE が前面のときだけ |
 | CubeIDE 以外（VS Code など） | 使える | 使えない |
 | 対象プロジェクトの選び方 | トレイメニューで選んでおく | 選択中のプロジェクト／開いているファイル |
-| 導入 | `pip install autodfu[tray]` | 上記＋プラグインのインストール（`build.py --install`） |
+| 導入 | `pipx install` ＋ `pipx inject autodfu pystray pynput Pillow` | `pipx install` ＋ `autodfu setup`（プラグインの導入と紐づけ） |
 | CubeIDE 更新への耐性 | 影響なし | 標準 API のみ使用。CubeIDE を入れ替えたら再インストールが必要 |
 | Linux | X11 は可。Wayland はホットキー不可 | OS 差なし |
 | 開発・保守 | Python のみ | Java（ビルドは CubeIDE 同梱の JRE と ECJ で可能） |

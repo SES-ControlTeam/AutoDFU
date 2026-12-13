@@ -69,7 +69,7 @@ STM32CubeIDE で作成したプロジェクトを、任意のキー1回で
 |---|---|
 | 1. コアCLI | 完了。NUCLEO-F767ZI で COM5 経由のDFU移行から書き込みまで確認（約1.4秒） |
 | 2. A案 トレイ＋ホットキー | 完了（`autodfu tray`）。Windows で実際のキー押下から書き込み完了まで約2.6秒を確認。Linux は未確認 |
-| 3. B案 Eclipseプラグイン | 実装済み（`eclipse-plugin/`）。CubeIDE 上の F10 から書き込み完了まで約1.7秒を確認。IDE ビルド経路は実プロジェクトで未確認 |
+| 3. B案 Eclipseプラグイン | 実装済み（`src/autodfu/eclipse_plugin/`、`autodfu setup` で導入）。CubeIDE 上の F10 から書き込み完了まで約1.7秒を確認。IDE ビルド経路は実プロジェクトで未確認 |
 | 5. 比較評価 | 完了。B案を標準（F10）、A案は補助に決定（[comparison.md](comparison.md)） |
 | 4. FW側DFU移行 | シリアルコマンド方式を先行実装（`dfu.enter_serial`、`examples/f767zi_dfu_test/dfu_entry.h`） |
 

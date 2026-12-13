@@ -141,7 +141,7 @@ public class AutoDfuJob extends Job {
     }
 
     /**
-     * The command that runs autodfu, in this order: the preference, the file the installer writes
+     * The command that runs autodfu, in this order: the preference, the file `autodfu setup` writes
      * (~/.autodfu/command, one argument per line), then autodfu on PATH / in the usual Python script folders.
      */
     static List<String> autodfuCommand(IPreferenceStore prefs, MessageConsoleStream out) {
@@ -183,17 +183,16 @@ public class AutoDfuJob extends Job {
                     dirs.add(new File(v, "Scripts"));
                 }
             }
-        } else {
-            dirs.add(new File(home, ".local/bin"));
         }
+        dirs.add(new File(home, ".local" + File.separator + "bin")); // pipx (Windows and Linux)
         for (File d : dirs) {
             File f = new File(d, exe);
             if (f.isFile()) {
                 return List.of(f.getAbsolutePath());
             }
         }
-        out.println("FAILED: the autodfu command was not found. Run the AutoDFU installer "
-                + "(install.cmd / install.sh), or set it in Window > Preferences > AutoDFU.");
+        out.println("FAILED: the autodfu command was not found. Install it with pipx and run "
+                + "`autodfu setup` (see README), or set it in Window > Preferences > AutoDFU.");
         return List.of();
     }
 
@@ -212,7 +211,7 @@ public class AutoDfuJob extends Job {
             if (!args.isEmpty() && new File(args.get(0)).isFile()) {
                 return args;
             }
-            out.println("note: " + file + " points to a missing program; run the AutoDFU installer again");
+            out.println("note: " + file + " points to a missing program; run `autodfu setup` again");
         } catch (IOException e) {
             out.println("note: cannot read " + file + ": " + e.getMessage());
         }

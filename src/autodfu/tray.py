@@ -410,7 +410,7 @@ def run_tray(project: Path | None, hotkey: str | None, settings_file: Path | Non
     try:
         app = TrayApp(settings, settings_file)
     except ImportError as e:
-        raise ConfigError(f"the tray app needs extra packages: pip install autodfu[tray] ({e})") from e
+        raise ConfigError(f"the tray app needs extra packages: pipx inject autodfu pystray pynput Pillow ({e})") from e
     app.run()
     return 0
 
