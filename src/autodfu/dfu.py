@@ -34,7 +34,10 @@ def send_enter_command(serial_port: str, baud: int, command: str, log: Log) -> N
     log(f"Sending DFU request {command.strip()!r} on {serial_port}")
     try:
         with serial.Serial(serial_port, baud, timeout=1, write_timeout=1) as s:
-            s.write(command.encode("ascii"))
+            # A line break first ends any partial line the firmware is holding (for example noise
+            # received while the board was being plugged in); otherwise "DFU" is appended to it
+            # and a line-based parser ignores the request.
+            s.write(b"\r\n" + command.encode("ascii"))
             s.flush()
     except (serial.SerialException, OSError) as e:
         # Not fatal: the board may already be in DFU mode, or the user can still use BOOT0.
@@ -47,14 +50,18 @@ def wait_for_device(
     sleep: Callable[[float], None] = time.sleep,
     clock: Callable[[], float] = time.monotonic,
     request_entry: Callable[[], None] | None = None,
+    retry_after: float = 5.0,
 ) -> str:
     """Return the port to use once a matching DFU device is present.
 
-    If no device is there at first and request_entry is given, it is called once
-    to ask the firmware to enter DFU mode.
+    If no device is there at first and request_entry is given, it is called to ask the
+    firmware to enter DFU mode, and once more if no device has appeared after retry_after
+    seconds (the first request can be lost, e.g. right after the board was plugged in).
     """
     deadline = clock() + timeout
     announced = False
+    requests_left = 2 if request_entry is not None else 0
+    next_request = clock()
     requested = False
     while True:
         devices = lister()
@@ -62,9 +69,12 @@ def wait_for_device(
             return devices[0]
         if port.upper() in (d.upper() for d in devices):
             return port
-        if request_entry is not None:
+        if requests_left and clock() >= next_request and clock() < deadline:
+            if requested:
+                log(f"No DFU device after {retry_after:g}s; sending the DFU request again")
             request_entry()
-            request_entry = None
+            requests_left -= 1
+            next_request = clock() + retry_after
             requested = True
             continue
         if clock() >= deadline:

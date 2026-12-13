@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
@@ -175,6 +176,54 @@ class DfuTests(TmpCase):
         port = dfu.wait_for_device("auto", 10, 0.5, lambda _: None, lambda: next(answers), sleep, clock,
                                    request_entry=lambda: requests.append(1))
         self.assertEqual((port, requests), ("USB1", [1]))
+
+    def test_wait_resends_the_request_once_if_the_first_is_lost(self):
+        t, clock, sleep = self._clock()
+        requests = []
+
+        def lister():
+            return ["USB1"] if t["now"] >= 7 else []
+
+        msgs = []
+        port = dfu.wait_for_device("auto", 20, 0.5, msgs.append, lister, sleep, clock,
+                                   request_entry=lambda: requests.append(t["now"]))
+        self.assertEqual(port, "USB1")
+        self.assertEqual(requests, [0.0, 5.0])
+        self.assertTrue(any("again" in m for m in msgs))
+
+    def test_wait_sends_at_most_two_requests(self):
+        _, clock, sleep = self._clock()
+        requests = []
+        with self.assertRaises(DeviceNotFoundError):
+            dfu.wait_for_device("auto", 20, 0.5, lambda _: None, lambda: [], sleep, clock,
+                                request_entry=lambda: requests.append(1))
+        self.assertEqual(len(requests), 2)
+
+    def test_enter_command_starts_with_a_line_break(self):
+        written = []
+
+        class FakeSerial:
+            def __init__(self, *a, **k):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def write(self, data):
+                written.append(data)
+
+            def flush(self):
+                pass
+
+        fake = type(sys)("serial")
+        fake.Serial = FakeSerial
+        fake.SerialException = OSError
+        with mock.patch.dict(sys.modules, {"serial": fake}):
+            dfu.send_enter_command("COM9", 115200, "DFU\r\n", lambda _: None)
+        self.assertEqual(written, [b"\r\nDFU\r\n"])
 
     def test_wait_no_entry_request_when_already_present(self):
         _, clock, sleep = self._clock()
