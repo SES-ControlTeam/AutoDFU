@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feature id="autodfu.eclipse.feature" label="AutoDFU" version="0.1.0.qualifier" provider-name="SES-ControlTeam">
+   <description>Save, build and flash an STM32CubeIDE project over USB DFU with one key (F10).
+Needs the autodfu command line tool (Python).</description>
+   <copyright>Copyright (c) 2026 SES-ControlTeam</copyright>
+   <license url="https://opensource.org/licenses/MIT">MIT License. See the LICENSE file in the AutoDFU repository.</license>
+   <plugin id="autodfu.eclipse" version="0.1.0.qualifier" unpack="false"/>
+</feature>

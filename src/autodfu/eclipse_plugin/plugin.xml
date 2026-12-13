@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension point="org.eclipse.ui.commands">
+      <category id="autodfu.eclipse.category" name="AutoDFU"/>
+      <command id="autodfu.eclipse.buildAndFlash"
+               categoryId="autodfu.eclipse.category"
+               name="AutoDFU: Build and Flash"
+               description="Save all, build the project, then flash it over USB DFU"
+               defaultHandler="autodfu.eclipse.BuildAndFlashHandler"/>
+      <command id="autodfu.eclipse.flashOnly"
+               categoryId="autodfu.eclipse.category"
+               name="AutoDFU: Flash Only"
+               description="Flash the existing build output over USB DFU"
+               defaultHandler="autodfu.eclipse.FlashOnlyHandler"/>
+   </extension>
+
+   <extension point="org.eclipse.ui.bindings">
+      <key commandId="autodfu.eclipse.buildAndFlash"
+           schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+           contextId="org.eclipse.ui.contexts.window"
+           sequence="F10"/>
+   </extension>
+
+   <extension point="org.eclipse.ui.menus">
+      <menuContribution locationURI="menu:org.eclipse.ui.main.menu?after=additions">
+         <menu id="autodfu.eclipse.menu" label="AutoDFU">
+            <command commandId="autodfu.eclipse.buildAndFlash" icon="icons/autodfu.png" style="push"/>
+            <command commandId="autodfu.eclipse.flashOnly" style="push"/>
+         </menu>
+      </menuContribution>
+      <menuContribution locationURI="toolbar:org.eclipse.ui.main.toolbar?after=additions">
+         <toolbar id="autodfu.eclipse.toolbar">
+            <command commandId="autodfu.eclipse.buildAndFlash" icon="icons/autodfu.png"
+                     tooltip="AutoDFU: Build and Flash" style="push"/>
+         </toolbar>
+      </menuContribution>
+   </extension>
+
+   <extension point="org.eclipse.ui.preferencePages">
+      <page id="autodfu.eclipse.preferences" name="AutoDFU" class="autodfu.eclipse.AutoDfuPreferencePage"/>
+   </extension>
+
+   <extension point="org.eclipse.core.runtime.preferences">
+      <initializer class="autodfu.eclipse.PreferenceInitializer"/>
+   </extension>
+</plugin>
