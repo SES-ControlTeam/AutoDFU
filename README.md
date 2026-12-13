@@ -73,15 +73,34 @@ F10 を押すと AutoDFU が DFU デバイスを最大 30 秒待つので、そ�
 **B. 自動（ボタン操作なし・おすすめ）**
 ファームウェアに「シリアルで `DFU` を受け取ったらブートローダへ移る」処理を入れておくと、F10 だけで完結します。
 
-1. [examples/f767zi_dfu_test/dfu_entry.h](examples/f767zi_dfu_test/dfu_entry.h) をプロジェクトに追加し、次の2か所を組み込みます。
-   - 起動直後（`Reset_Handler` の先頭、または `SystemInit` の最初）で `dfu_check_and_jump();`
-   - UART / USB CDC で `DFU` という行を受け取ったら `dfu_request_and_reset();`
-   - リセットで消えない変数を1つ置く: どこかの .c に `__attribute__((section(".noinit"))) volatile uint32_t dfu_request;`
-     を書き、リンカスクリプト（`STM32xxxx_FLASH.ld`）の `SECTIONS { ... }` の中、`.bss` の後に次を追加する
+1. [dfu_entry.h](examples/f767zi_hal_dfu/Core/Inc/dfu_entry.h) をプロジェクトの `Core/Inc` にコピーし、次を組み込みます。
+   CubeMX（HAL）で作ったプロジェクトなら、すべて `USER CODE` の中に書けるので、コードを再生成しても消えません。
+   完成形は [examples/f767zi_hal_dfu](examples/f767zi_hal_dfu)（NUCLEO-F767ZI、HAL）の `Core/Src/main.c` で、`AutoDFU` を検索すると見つかります。
+
+   | 場所（`main.c`） | 書くこと |
+   |---|---|
+   | `USER CODE BEGIN Includes` | `#include "dfu_entry.h"` |
+   | `USER CODE BEGIN PV` | `__attribute__((section(".noinit"))) volatile uint32_t dfu_request;`（リセットで消えない変数） |
+   | `USER CODE BEGIN 1`（`HAL_Init()` より前） | `dfu_check_and_jump();` と、念のための「PLL で起動していたらリセット」（下記） |
+   | UART / USB CDC の受信処理 | `DFU` という行を受け取ったら `dfu_request_and_reset();` |
+
+   `USER CODE BEGIN 1` に書く内容:
+   ```c
+   dfu_check_and_jump();   /* DFU を頼まれてリセットした直後なら、ここでブートローダへ */
+   if (__HAL_RCC_GET_SYSCLK_SOURCE() != RCC_SYSCLKSOURCE_STATUS_HSI)
+   {
+     NVIC_SystemReset();   /* 念のため: クロックが初期状態でなければ、やり直す */
+   }
+   ```
+   2つ目の `if` は、ブートローダがクロックを PLL のまま残してアプリを起動した場合に、HAL の `SystemClock_Config()` が失敗して止まるのを防ぐためです。
+   STM32F767 では、ブートローダがクロックを初期状態に戻してから起動することを実機で確認しており、この `if` は実際には働きません。他の系列のための保険です。
+
+   - リンカスクリプト（`STM32xxxx_FLASH.ld`）の `SECTIONS { ... }` の中、`.bss` の後に次を追加します（CubeMX はリンカスクリプトを上書きしません）。
      ```
      .noinit (NOLOAD) : { *(.noinit*) } >RAM
      ```
-   - `DFU_SYSMEM_ADDR` を MCU の系列に合わせる（F7: `0x1FF00000`、F4/G4: `0x1FFF0000`、H743: `0x1FF09800` など。AN2606 参照）
+   - `dfu_entry.h` の `DFU_SYSMEM_ADDR` を MCU の系列に合わせます（F7: `0x1FF00000`、F4/G4: `0x1FFF0000`、H743: `0x1FF09800` など。AN2606 参照）。
+   - HAL を使わない場合は [examples/f767zi_dfu_test](examples/f767zi_dfu_test)（レジスタ直接操作）を参考に、`Reset_Handler` の先頭で `dfu_check_and_jump();` を呼びます。
 2. プロジェクトのフォルダ（`.project` がある場所）に `autodfu.json` を作り、そのシリアルポートを書きます。
    ```json
    {

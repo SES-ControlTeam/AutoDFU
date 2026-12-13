@@ -101,6 +101,15 @@ python -m unittest discover -s tests -v
 ```
 
 ## 実機テスト用ファームウェア（NUCLEO-F767ZI）
+2つあります。動作（LED の点滅、`DFU` / `VER` / B1 ボタン）はどちらも同じです。
+
+| フォルダ | 内容 | 書き込み |
+|---|---|---|
+| [examples/f767zi_hal_dfu](../examples/f767zi_hal_dfu) | CubeIDE の「New STM32 Project」（NUCLEO-F767ZI、周辺回路は既定）で作った HAL のプロジェクト。DFU の処理は `main.c` の `USER CODE` だけに入っている（`AutoDFU` で検索）。STM32Cube FW_F7 V1.17.4 | CubeIDE に取り込んで F10（CubeIDE でビルド → `autodfu flash`） |
+| [examples/f767zi_dfu_test](../examples/f767zi_dfu_test) | HAL を使わない小さなファームウェア（手書きの makefile） | `autodfu run`（AutoDFU が make でビルド） |
+
+HAL 版を CubeIDE で開くには「File > Import > General > Existing Projects into Workspace」で `examples/f767zi_hal_dfu` を選びます（「Copy projects into workspace」は外す）。
+
 [examples/f767zi_dfu_test](../examples/f767zi_dfu_test) は HAL を使わない小さなテスト用ファームウェアです。
 LD1 を点滅させ、ST-LINK の仮想COMポート（USART3、115200bps）にビルド日時を出力します。`DFU` を受け取るか B1 ボタンが押されるとシステムブートローダに入り、`VER` でビルド日時を返します。
 最初の1回だけ ST-LINK で書き込めば、あとは `autodfu run examples/f767zi_dfu_test` で User USB（CN13）経由で書き換えられます（`autodfu.json` の `enter_serial` は環境に合わせて変更）。
